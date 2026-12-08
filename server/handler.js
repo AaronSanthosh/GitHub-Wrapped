@@ -34,14 +34,14 @@ export async function handleWrapped(req, res) {
   const key = `${user.toLowerCase()}:${year}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_TTL) {
-    return send(res, 200, hit.data, { 'Cache-Control': 'public, s-maxage=1800' });
+    return send(res, 200, hit.data);
   }
 
   try {
     const data = await getWrapped(user, year, token);
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
     cache.set(key, { at: Date.now(), data });
-    return send(res, 200, data, { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400' });
+    return send(res, 200, data);
   } catch (err) {
     if (err instanceof WrappedError) {
       return send(res, err.status, { error: err.code, message: err.message });

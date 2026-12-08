@@ -78,8 +78,7 @@ React, TypeScript and Vite. Plain CSS with container query units so every slide 
 ## Project layout
 
 ```
-api/wrapped.js        API route that serves the stats
-server/               GitHub queries and stat calculations
+server/               API route, GitHub queries and stat calculations
 src/components/       story player, landing, loader, share card
 src/slides/           one component per slide
 src/lib/              themes, formatting, demo data
