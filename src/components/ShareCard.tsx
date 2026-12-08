@@ -12,18 +12,18 @@ function MiniGraph({ data }: { data: Wrapped }) {
   return (
     <section className="share__year-graph">
       <h4>Every day of {data.year}</h4>
-    <div className="share__graph" aria-hidden="true">
-      {data.calendar.map((v, i) => (
-        <i
-          key={i}
-          style={{
-            gridColumn: Math.floor((i + offset) / 7) + 1,
-            gridRow: ((i + offset) % 7) + 1,
-            opacity: v === 0 ? 0.14 : 0.35 + 0.65 * Math.sqrt(v / max),
-          }}
-        />
-      ))}
-    </div>
+      <div className="share__graph" aria-hidden="true">
+        {data.calendar.map((v, i) => (
+          <i
+            key={i}
+            style={{
+              gridColumn: Math.floor((i + offset) / 7) + 1,
+              gridRow: ((i + offset) % 7) + 1,
+              opacity: v === 0 ? 0.14 : 0.35 + 0.65 * Math.sqrt(v / max),
+            }}
+          />
+        ))}
+      </div>
     </section>
   );
 }
@@ -33,7 +33,7 @@ export const ShareCard = forwardRef<HTMLDivElement, { data: Wrapped; theme: Them
   { data, theme },
   ref,
 ) {
-  const host = typeof window !== 'undefined' ? window.location.host : '';
+  const name = data.user.name || data.user.login;
   return (
     <div className="share" ref={ref} style={themeVars(theme)}>
       <div className="share__aura" aria-hidden="true">
@@ -53,7 +53,7 @@ export const ShareCard = forwardRef<HTMLDivElement, { data: Wrapped; theme: Them
       <div className="share__hero">
         <img src={data.user.avatarUrl} alt="" crossOrigin="anonymous" />
         <div>
-          <p className="share__name">{data.user.name || data.user.login}</p>
+          <p className={`share__name${name.length > 12 ? ' is-long' : ''}`}>{name}</p>
           <p className="share__login">@{data.user.login}</p>
         </div>
       </div>
@@ -101,8 +101,6 @@ export const ShareCard = forwardRef<HTMLDivElement, { data: Wrapped; theme: Them
           <p className="is-text">{data.status.title}</p>
         </div>
       </div>
-
-      <footer className="share__foot">{host}</footer>
     </div>
   );
 });

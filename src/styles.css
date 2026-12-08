@@ -1425,15 +1425,23 @@ ul {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 14px;
   width: 360px;
   height: 640px;
-  padding: 26px 24px 20px;
+  padding: 28px 24px;
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--body);
   text-align: left;
+}
+
+.share__aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .share__aura i {
@@ -1567,10 +1575,6 @@ ul {
   opacity: 0.55;
 }
 
-.share__year-graph {
-  margin-top: auto;
-}
-
 .share__graph {
   display: grid;
   grid-template-columns: repeat(53, 1fr);
@@ -1606,11 +1610,8 @@ ul {
   letter-spacing: -0.02em;
 }
 
-.share__foot {
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
-  font: 600 11px var(--mono);
-  opacity: 0.65;
+.share__name.is-long {
+  font-size: 22px;
 }
 
 /* ---------- landing ---------- */
