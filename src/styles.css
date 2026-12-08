@@ -234,10 +234,7 @@ ul {
   transition: background-color 0.6s ease, color 0.6s ease;
 }
 
-/*
- * --u is the layout unit. Slides were drawn 100u wide.
- * Tall screens get one column that fits the height. Wide screens split each slide into two columns.
- */
+/* --u is the layout unit. A slide is 100u wide. */
 .story > * {
   --u: min(1cqw, 0.5625cqh);
 }
@@ -1952,7 +1949,7 @@ ul {
   }
 }
 
-/* ---------- scale the frame chrome on big screens ---------- */
+/* ---------- frame chrome ---------- */
 
 .story__top {
   padding: max(14px, calc(3 * var(--u))) max(14px, calc(3 * var(--u))) 0;
@@ -1981,7 +1978,7 @@ ul {
   height: max(20px, calc(4.4 * var(--u)));
 }
 
-/* one centered column, 100u wide, however wide the screen is */
+/* centered column */
 .slide {
   padding: max(92px, calc(19 * var(--u))) max(calc(7 * var(--u)), calc(50cqw - 43 * var(--u)))
     calc(7 * var(--u));
@@ -2119,9 +2116,9 @@ ul {
   }
 }
 
-/* ---------- layout: one column on tall screens, two on wide ones ---------- */
+/* ---------- layout ---------- */
 
-/* Tall screens: the text wrapper steps aside so text and visual stack in one column. */
+/* tall screens: one column */
 .slide__text {
   display: contents;
 }
@@ -2166,7 +2163,7 @@ ul {
     gap: calc(12 * var(--u));
   }
 
-  /* centered slides put the visual on the left */
+  /* visual on the left */
   .slide__body--center {
     flex-direction: row-reverse;
   }
@@ -2238,7 +2235,7 @@ ul {
     height: calc(80 * var(--u));
   }
 
-  /* the receipt is about 142u tall, so size it from the height */
+  /* fit the receipt to the height */
   .receipt {
     --u: min(0.44cqw, calc((100cqh - max(110px, 18cqh)) / 150));
   }
@@ -2250,7 +2247,7 @@ ul {
     gap: calc(12 * var(--u));
   }
 
-  /* exactly as wide as the card, so the card sits next to its buttons */
+  /* as wide as the card */
   .summary__fit {
     flex: 0 0 auto;
     width: min(calc(108 * var(--u)), calc((100cqh - max(84px, calc(17 * var(--u))) - 8 * var(--u)) * 0.5625));

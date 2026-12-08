@@ -15,7 +15,7 @@ function send(res, status, body, headers = {}) {
 export async function handleWrapped(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const user = (url.searchParams.get('user') || '').trim();
-  // The latest year anywhere on Earth (UTC+14), so nobody is turned away right after their own New Year.
+  // Current year, in the earliest timezone.
   const currentYear = new Date(Date.now() + 14 * 3600 * 1000).getUTCFullYear();
   const year = Number(url.searchParams.get('year') || currentYear);
 

@@ -16,7 +16,7 @@ export function hour(h: number) {
   return h < 12 ? `${h} AM` : `${h - 12} PM`;
 }
 
-// Dates come in as YYYY-MM-DD. Parse by hand so the user's timezone never shifts the day.
+// Parse YYYY-MM-DD without timezone shifts.
 export function day(iso: string, withYear = false) {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
   const base = `${MONTHS[m - 1].slice(0, 3)} ${d}`;

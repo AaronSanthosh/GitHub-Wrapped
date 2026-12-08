@@ -1,4 +1,4 @@
-// Soft blurred color fields that drift on their own and lean toward the pointer.
+// Blurred color background.
 export function Aura({ intense = false }: { intense?: boolean }) {
   return (
     <div className={`aura${intense ? ' aura--intense' : ''}`} aria-hidden="true">

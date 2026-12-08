@@ -5,7 +5,7 @@ import { Arch, Sparkle } from '../components/Shapes';
 import { MONTHS, WEEKDAYS, day, hour, num, plural } from '../lib/format';
 import { d, vars } from './util';
 
-/** Reads a numeric data attribute from whatever element is under the pointer. */
+/** Reads a data attribute under the pointer. */
 const pick = (e: PointerEvent<Element>, attr: string) => {
   const v = (e.target as Element).closest(`[${attr}]`)?.getAttribute(attr);
   return v == null ? null : Number(v);
@@ -71,7 +71,7 @@ function Heatmap({ data, sel, onSelect }: { data: Wrapped; sel: number | null; o
     iso ? Math.round((Date.parse(`${iso}T00:00:00Z`) - start.getTime()) / 86400000) : -1;
   const s0 = dayIndex(data.streak.start);
   const s1 = dayIndex(data.streak.end);
-  const HALF = 27; // weeks per row, so the year folds into two bands
+  const HALF = 27; // weeks per row
   const choose = (e: PointerEvent<HTMLDivElement>) => {
     const i = pick(e, 'data-i');
     if (i !== null) onSelect(i);
@@ -181,7 +181,7 @@ function RadialClock({
         const [hx, hy] = at(r0 + 54);
         return (
           <g key={h} data-h={h}>
-            {/* a wide invisible wedge so each hour is easy to hit */}
+            {/* bigger tap target */}
             <line x1={x1} y1={y1} x2={hx} y2={hy} className="clock__hit" />
             <line
               x1={x1}

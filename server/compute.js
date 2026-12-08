@@ -1,4 +1,4 @@
-// Turns raw GitHub responses into the stats each Wrapped slide needs.
+// Builds the stats for each slide.
 
 const STOPWORDS = new Set(
   `the and for with from into this that are was were have has had not but you your our its it's add added adds
@@ -43,7 +43,7 @@ function languagesOf(repoContribs, ownedRepos) {
     for (const e of edges) add(e.node.name, e.node.color, commits * (e.size / size));
   }
 
-  // No commits this year with language data: fall back to what their repos are written in.
+  // Fall back to repo languages.
   if (weights.size === 0) {
     for (const r of ownedRepos) if (r.primaryLanguage) add(r.primaryLanguage.name, r.primaryLanguage.color, 1);
   }
@@ -150,7 +150,6 @@ export function computeWrapped({ user, recent, first, year, from, to }) {
   const hourSample = sum(hours);
   const peakHour = hourSample >= 5 ? argmax(hours) : null;
 
-  // Private repos never leave the server: only public ones are named.
   const publicContribs = cc.commitContributionsByRepository.filter((rc) => !rc.repository.isPrivate);
   const repos = publicContribs
     .map((rc) => ({

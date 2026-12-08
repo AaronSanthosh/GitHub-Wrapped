@@ -91,8 +91,7 @@ async function queryUser(token, variables) {
   return user;
 }
 
-// Commit search gives us real timestamps (with the author's own timezone) and messages.
-// It only covers public commits, so nothing private ever reaches the response.
+// Commit times and messages.
 async function searchCommits(token, login, year, order, perPage) {
   const q = `author:${login} author-date:${year}-01-01..${year}-12-31`;
   const url = `${API}/search/commits?q=${encodeURIComponent(q)}&sort=author-date&order=${order}&per_page=${perPage}`;
@@ -106,8 +105,6 @@ async function searchCommits(token, login, year, order, perPage) {
   }
 }
 
-// Safety check: this app is public data only, so the server refuses any token that can see private repos.
-// A token with private access would let private activity show up for whoever owns or shares that token.
 const UNSAFE_TOKEN =
   'The server token can read private repos. Use a token with no scopes so only public data is ever read.';
 let tokenCheck = null;
@@ -123,11 +120,9 @@ async function checkToken(token) {
   if (res.status === 401) throw new WrappedError(500, 'bad_token', 'The server token was rejected by GitHub.');
   if (!res.ok) throw new Error(`token check failed with ${res.status}`);
 
-  // Classic tokens list their scopes. Anything repo-wide except public_repo can read private code.
   const scopes = (res.headers.get('x-oauth-scopes') || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (scopes.some((s) => s.startsWith('repo'))) return false;
 
-  // Fine-grained tokens have no scope list, so ask GitHub directly whether any private repo is visible.
   const body = await res.json();
   const count = body?.data?.viewer?.repositories?.totalCount;
   if (typeof count !== 'number') throw new Error('token check returned no data');
@@ -140,7 +135,7 @@ export async function assertPublicOnlyToken(token) {
   try {
     safe = await tokenCheck.result;
   } catch (err) {
-    tokenCheck = null; // do not remember network hiccups
+    tokenCheck = null;
     throw err;
   }
   if (!safe) throw new WrappedError(500, 'unsafe_token', UNSAFE_TOKEN);

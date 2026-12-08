@@ -5,7 +5,7 @@ import { num, short } from '../lib/format';
 import { Mark } from './Story';
 import { Sparkle } from './Shapes';
 
-/** The whole year as one strip of squares, one column per week. */
+/** Mini contribution graph. */
 function MiniGraph({ data }: { data: Wrapped }) {
   const offset = new Date(`${data.calendarStart}T00:00:00Z`).getUTCDay();
   const max = Math.max(...data.calendar, 1);
@@ -28,7 +28,7 @@ function MiniGraph({ data }: { data: Wrapped }) {
   );
 }
 
-// Rendered at 360 x 640 and exported at 3x, which lands on a 1080 x 1920 story image.
+// Exported at 1080 x 1920.
 export const ShareCard = forwardRef<HTMLDivElement, { data: Wrapped; theme: Theme }>(function ShareCard(
   { data, theme },
   ref,

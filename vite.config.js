@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { handleWrapped } from './server/handler.js';
 
-// Serves /api/wrapped from the local dev and preview servers.
+// Local API route.
 function wrappedApi() {
   return {
     name: 'wrapped-api',

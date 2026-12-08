@@ -43,7 +43,7 @@ cp .env.example .env.local   # then paste your token into .env.local
 npm run dev
 ```
 
-Open http://localhost:5173. To look around without a token, use the username `demo`.
+Open http://localhost:5173. No token yet? Enter `demo` to see a sample Wrapped.
 
 ## How it works
 

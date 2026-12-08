@@ -37,7 +37,7 @@ export function Languages({ data }: { data: Wrapped }) {
   );
 }
 
-/** Dark or light text, whichever reads better on the given hex color. */
+/** Readable text color for a background. */
 function ink(hex: string) {
   const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex);
   if (!m) return '#111';
@@ -55,14 +55,14 @@ export function Repos({ data, onDone }: { data: Wrapped; onDone: () => void }) {
   const [front, setFront] = useState(0);
   const [manual, setManual] = useState(false);
 
-  // Cards shuffle on their own until the user starts dealing them by hand.
+  // Auto shuffle until the user taps.
   useEffect(() => {
     if (repos.length < 2 || manual) return;
     const id = window.setInterval(() => setFront((f) => (f + 1) % repos.length), 1900);
     return () => clearInterval(id);
   }, [repos.length, manual]);
 
-  // Tap deals the next card. Once every card has been seen by hand, the next tap moves on.
+  // Tap for the next card. After the last one, move on.
   const [dealt, setDealt] = useState(0);
   const deal = () => {
     if (manual && dealt >= repos.length - 1) return onDone();

@@ -272,7 +272,7 @@ export function Summary({ data, ctx }: { data: Wrapped; ctx: SlideContext }) {
       await navigator.clipboard.writeText(link);
       setToast('Link copied');
     } catch {
-      // Some browsers block the clipboard API, so fall back to a hidden text box.
+      // Fallback when the clipboard API is blocked.
       const box = document.createElement('textarea');
       box.value = link;
       box.style.cssText = 'position:fixed;opacity:0';

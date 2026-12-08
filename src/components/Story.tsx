@@ -18,7 +18,7 @@ export interface SlideDef {
 }
 
 const INTERACTIVE = 'button, a, input, select, textarea, [data-interactive]';
-/** How long a press has to last before it counts as "hold to pause" instead of a tap. */
+/** Press length that counts as a hold. */
 const HOLD_MS = 450;
 
 export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => void }) {
@@ -35,7 +35,7 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
   const next = useCallback(() => setIndex((i) => Math.min(i + 1, last)), [last]);
   const prev = useCallback(() => setIndex((i) => Math.max(i - 1, 0)), []);
 
-  // A new slide starts fresh, even if the pointer was resting on the last one's chart.
+  // Reset when the slide changes.
   useEffect(() => setInteracting(false), [index]);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button > 0) return; // right or middle click
     const target = e.target as HTMLElement;
-    // Pressing on a chart or card belongs to that chart: hold the slide while the finger is down.
+    // Charts and cards handle their own taps.
     if (target.closest('[data-interactive]')) return setInteracting(true);
     if (target.closest(INTERACTIVE)) return;
     press.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => setHeld(true), HOLD_MS) };
@@ -80,9 +80,9 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
     clearPress();
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
-    // A swipe always navigates, even if it was slow.
+    // Swipe to navigate.
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? next() : prev();
-    // Holding pauses, so letting go only resumes.
+    // Letting go of a hold resumes.
     if (wasHeld) return;
     const rect = storyRef.current!.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width * 0.3) prev();
@@ -97,7 +97,7 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
     el.style.setProperty('--my', ((e.clientY - rect.top) / rect.height - 0.5).toFixed(3));
   };
 
-  // Playing with a chart or card holds the slide so it does not move on mid-tap.
+  // Pause while a chart or card is in use.
   const running = !paused && !held && !hidden && !interacting;
 
   return (

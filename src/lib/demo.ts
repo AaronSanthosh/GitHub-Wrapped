@@ -1,6 +1,6 @@
 import type { Wrapped } from '../types';
 
-// A made up account so anyone can preview the experience without a token.
+// Sample data for the demo username.
 
 function rng(seed: number) {
   return () => {
@@ -37,7 +37,6 @@ export function demoWrapped(year: number): Wrapped {
     months[m] += count;
     weekdays[wd] += count;
   }
-  // a run worth bragging about
   for (let i = 275; i < 275 + 41 && i < calendar.length; i++) {
     if (calendar[i] === 0) {
       calendar[i] = 2;
