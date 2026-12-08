@@ -1,0 +1,16 @@
+node_modules
+dist
+.vercel
+
+# local secrets
+.env
+.env.*
+!.env.example
+
+# editor and os
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.log
+*.tsbuildinfo
