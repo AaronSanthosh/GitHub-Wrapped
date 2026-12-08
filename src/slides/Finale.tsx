@@ -156,13 +156,22 @@ export function Personality({ data }: { data: Wrapped }) {
   const p = data.personality;
   const [lead, ...rest] = p.title.split(' ');
   const hasLead = lead === 'The';
+  const [taps, setTaps] = useState(0);
   return (
     <div className="slide__body slide__body--center">
       <p className="kicker rise" style={d(100)}>Your coding personality</p>
-      <div className="persona__badge pop" style={d(350)}>
-        <Starburst className="persona__burst" color="var(--fg)" points={18} />
-        <PersonaGlyph kind={p.key} />
-      </div>
+      <button
+        className="persona__badge pop"
+        style={d(350)}
+        data-interactive
+        aria-label="Spin the badge"
+        onClick={() => setTaps((t) => t + 1)}
+      >
+        <span key={taps} className={`persona__spin${taps ? ' is-spun' : ''}`}>
+          <Starburst className="persona__burst" color="var(--fg)" points={18} />
+          <PersonaGlyph kind={p.key} />
+        </span>
+      </button>
       <h2 className="persona__title rise" style={d(800)}>
         {hasLead && <small>The</small>}
         {hasLead ? rest.join(' ') : p.title}
@@ -256,11 +265,20 @@ export function Summary({ data, ctx }: { data: Wrapped; ctx: SlideContext }) {
   }
 
   async function copy() {
+    const link = shareLink(data);
     try {
-      await navigator.clipboard.writeText(shareLink(data));
+      await navigator.clipboard.writeText(link);
       setToast('Link copied');
     } catch {
-      setToast('Could not copy');
+      // Some browsers block the clipboard API, so fall back to a hidden text box.
+      const box = document.createElement('textarea');
+      box.value = link;
+      box.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      const ok = document.execCommand('copy');
+      box.remove();
+      setToast(ok ? 'Link copied' : 'Could not copy');
     }
   }
 

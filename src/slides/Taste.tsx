@@ -48,15 +48,26 @@ function initials(name: string) {
   return (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase();
 }
 
-export function Repos({ data }: { data: Wrapped }) {
+export function Repos({ data, onDone }: { data: Wrapped; onDone: () => void }) {
   const repos = data.repos;
   const [front, setFront] = useState(0);
+  const [manual, setManual] = useState(false);
 
+  // Cards shuffle on their own until the user starts dealing them by hand.
   useEffect(() => {
-    if (repos.length < 2) return;
+    if (repos.length < 2 || manual) return;
     const id = window.setInterval(() => setFront((f) => (f + 1) % repos.length), 1900);
     return () => clearInterval(id);
-  }, [repos.length]);
+  }, [repos.length, manual]);
+
+  // Tap deals the next card. Once every card has been seen by hand, the next tap moves on.
+  const [dealt, setDealt] = useState(0);
+  const deal = () => {
+    if (manual && dealt >= repos.length - 1) return onDone();
+    setManual(true);
+    setDealt((n) => n + 1);
+    setFront((f) => (f + 1) % repos.length);
+  };
 
   return (
     <div className="slide__body">
@@ -64,7 +75,18 @@ export function Repos({ data }: { data: Wrapped }) {
       <h2 className="headline rise" style={d(250)}>
         Your starting lineup.
       </h2>
-      <div className="deck rise" style={d(500)}>
+      <div
+        className="deck rise"
+        style={d(500)}
+        data-interactive
+        role="button"
+        tabIndex={0}
+        aria-label="Show the next repo card"
+        onClick={deal}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') deal();
+        }}
+      >
         {repos.map((r, i) => {
           const pos = (i - front + repos.length) % repos.length;
           const color = r.language?.color ?? '#8b8b8b';
@@ -105,6 +127,11 @@ export function Repos({ data }: { data: Wrapped }) {
           );
         })}
       </div>
+      {repos.length > 1 && (
+        <p className="caption rise" style={d(900)}>
+          Tap the cards to flip through them.
+        </p>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { themeVars, type Theme } from '../lib/themes';
 import { Aura, Grain } from './Aura';
 
 export interface SlideContext {
+  next: () => void;
   restart: () => void;
   exit: () => void;
 }
@@ -17,19 +18,25 @@ export interface SlideDef {
 }
 
 const INTERACTIVE = 'button, a, input, select, textarea, [data-interactive]';
+/** How long a press has to last before it counts as "hold to pause" instead of a tap. */
+const HOLD_MS = 450;
 
 export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => void }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [interacting, setInteracting] = useState(false);
   const storyRef = useRef<HTMLDivElement>(null);
-  const press = useRef<{ x: number; t: number; timer: number } | null>(null);
+  const press = useRef<{ x: number; y: number; timer: number } | null>(null);
 
   const slide = slides[index];
   const last = slides.length - 1;
   const next = useCallback(() => setIndex((i) => Math.min(i + 1, last)), [last]);
   const prev = useCallback(() => setIndex((i) => Math.max(i - 1, 0)), []);
+
+  // A new slide starts fresh, even if the pointer was resting on the last one's chart.
+  useEffect(() => setInteracting(false), [index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -57,18 +64,26 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest(INTERACTIVE)) return;
-    press.current = { x: e.clientX, t: Date.now(), timer: window.setTimeout(() => setHeld(true), 220) };
+    if (e.button > 0) return; // right or middle click
+    const target = e.target as HTMLElement;
+    // Pressing on a chart or card belongs to that chart: hold the slide while the finger is down.
+    if (target.closest('[data-interactive]')) return setInteracting(true);
+    if (target.closest(INTERACTIVE)) return;
+    press.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => setHeld(true), HOLD_MS) };
   };
 
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    setInteracting(false);
     const p = press.current;
     if (!p) return;
-    const wasHeld = held || Date.now() - p.t > 220;
+    const wasHeld = held;
     clearPress();
-    if (wasHeld) return;
     const dx = e.clientX - p.x;
-    if (Math.abs(dx) > 50) return dx < 0 ? next() : prev();
+    const dy = e.clientY - p.y;
+    // A swipe always navigates, even if it was slow.
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? next() : prev();
+    // Holding pauses, so letting go only resumes.
+    if (wasHeld) return;
     const rect = storyRef.current!.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width * 0.3) prev();
     else next();
@@ -82,7 +97,8 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
     el.style.setProperty('--my', ((e.clientY - rect.top) / rect.height - 0.5).toFixed(3));
   };
 
-  const running = !paused && !held && !hidden;
+  // Playing with a chart or card holds the slide so it does not move on mid-tap.
+  const running = !paused && !held && !hidden && !interacting;
 
   return (
     <div className="stage" style={themeVars(slide.theme)}>
@@ -93,8 +109,15 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerMove={onPointerMove}
-        onPointerCancel={clearPress}
-        onPointerLeave={() => press.current && clearPress()}
+        onPointerCancel={() => {
+          setInteracting(false);
+          clearPress();
+        }}
+        onPointerLeave={() => {
+          setInteracting(false);
+          if (press.current) clearPress();
+        }}
+        onDragStart={(e) => e.preventDefault()}
         onContextMenu={(e) => e.preventDefault()}
       >
         <Aura intense={slide.id === 'intro' || slide.id === 'summary'} />
@@ -141,7 +164,7 @@ export function Story({ slides, onExit }: { slides: SlideDef[]; onExit: () => vo
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
         >
-          {slide.render({ restart: () => setIndex(0), exit: onExit })}
+          {slide.render({ next, restart: () => setIndex(0), exit: onExit })}
         </section>
 
         {index === 0 && <p className="story__hint">Tap to continue</p>}

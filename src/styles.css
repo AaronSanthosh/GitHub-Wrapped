@@ -2008,3 +2008,112 @@ ul {
 .story .swatch::after {
   inset: 32%;
 }
+
+/* ---------- interactions ---------- */
+
+.story img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+[data-interactive] {
+  cursor: default;
+}
+
+.months[data-interactive],
+.heatmap[data-interactive],
+.clock[data-interactive],
+.deck[data-interactive],
+.persona__badge {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.months__col {
+  transition: opacity 0.2s;
+}
+
+.months:hover .months__col:not(.is-sel) {
+  opacity: 0.55;
+}
+
+.months__col.is-sel .months__bar {
+  background: var(--fg);
+  box-shadow: 0 0 0 0.6cqw var(--accent);
+}
+
+.heatmap__cell {
+  transition: transform 0.15s var(--spring);
+}
+
+.heatmap__cell.is-sel {
+  transform: scale(1.9);
+  box-shadow: 0 0 0 0.4cqw var(--bg);
+  position: relative;
+  z-index: 1;
+}
+
+.caption strong {
+  font-size: 1.25em;
+  opacity: 1;
+}
+
+.clock__hit {
+  stroke: transparent;
+  stroke-width: 13;
+}
+
+.clock__bar.is-sel {
+  stroke: var(--fg);
+  stroke-width: 7.5;
+}
+
+.clock__center {
+  fill: var(--fg);
+  font: 800 11px var(--display);
+  letter-spacing: -0.3px;
+  text-anchor: middle;
+}
+
+.clock__count {
+  fill: var(--fg);
+  opacity: 0.75;
+  font: 600 6px var(--mono);
+  text-anchor: middle;
+}
+
+.deck[data-interactive]:focus-visible {
+  outline-offset: 2cqw;
+}
+
+.deck:active .tcard[style*='--pos: 0'] {
+  transform: scale(0.97);
+}
+
+.persona__badge {
+  padding: 0;
+  border-radius: 50%;
+}
+
+.persona__spin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.persona__spin.is-spun {
+  animation: boom 0.8s var(--spring);
+}
+
+@keyframes boom {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  35% {
+    transform: scale(0.82) rotate(-25deg);
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+  }
+}

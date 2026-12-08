@@ -1,25 +1,38 @@
+import { useState, type PointerEvent } from 'react';
 import type { Wrapped } from '../types';
 import { CountUp } from '../components/CountUp';
 import { Arch, Sparkle } from '../components/Shapes';
-import { MONTHS, WEEKDAYS, day, hour, num } from '../lib/format';
+import { MONTHS, WEEKDAYS, day, hour, num, plural } from '../lib/format';
 import { d, vars } from './util';
+
+/** Reads a numeric data attribute from whatever element is under the pointer. */
+const pick = (e: PointerEvent<Element>, attr: string) => {
+  const v = (e.target as Element).closest(`[${attr}]`)?.getAttribute(attr);
+  return v == null ? null : Number(v);
+};
 
 export function Months({ data }: { data: Wrapped }) {
   const top = data.topMonth!;
+  const [sel, setSel] = useState(top);
   const max = Math.max(...data.months, 1);
+  const choose = (e: PointerEvent<HTMLDivElement>) => {
+    const m = pick(e, 'data-m');
+    if (m !== null) setSel(m);
+  };
+
   return (
     <div className="slide__body">
       <p className="kicker rise" style={d(100)}>Peak season</p>
       <h2 className="headline rise" style={d(250)}>
         <span className="hl">{MONTHS[top]}</span> was your month.
       </h2>
-      <div className="months">
+      <div className="months" data-interactive onPointerMove={choose} onPointerDown={choose}>
         {data.months.map((v, i) => (
-          <div key={i} className={`months__col${i === top ? ' is-top' : ''}`}>
+          <div key={i} data-m={i} className={`months__col${i === top ? ' is-top' : ''}${i === sel ? ' is-sel' : ''}`}>
             <span className="months__track">
               <span className="months__bar" style={d(500 + i * 60, { '--h': `${Math.max(2, (v / max) * 100)}%` })}>
-                {i === top && (
-                  <span className="months__tag pop" style={d(1300)}>
+                {i === sel && (
+                  <span key={sel} className="months__tag pop" style={d(sel === top ? 1300 : 0)}>
                     {num(v)}
                   </span>
                 )}
@@ -30,7 +43,11 @@ export function Months({ data }: { data: Wrapped }) {
         ))}
       </div>
       <p className="sub rise" style={d(1400)}>
-        {num(data.months[top])} contributions in {MONTHS[top]} alone.
+        {plural(data.months[sel], 'contribution')} in {MONTHS[sel]}
+        {sel === top ? ' alone.' : '.'}
+      </p>
+      <p className="caption rise" style={d(1700)}>
+        Tap a month to see it.
       </p>
       <Arch className="deco" style={{ top: '-12%', right: '-18%', width: '58cqw', color: 'var(--accent)', opacity: 0.9 }} />
     </div>
@@ -44,7 +61,7 @@ function levels(calendar: number[]) {
   return (v: number) => (v === 0 ? 0 : v <= a ? 1 : v <= b ? 2 : v <= c ? 3 : 4);
 }
 
-function Heatmap({ data }: { data: Wrapped }) {
+function Heatmap({ data, sel, onSelect }: { data: Wrapped; sel: number | null; onSelect: (i: number | null) => void }) {
   const start = new Date(`${data.calendarStart}T00:00:00Z`);
   const offset = start.getUTCDay();
   const level = levels(data.calendar);
@@ -53,9 +70,19 @@ function Heatmap({ data }: { data: Wrapped }) {
   const s0 = dayIndex(data.streak.start);
   const s1 = dayIndex(data.streak.end);
   const HALF = 27; // weeks per row, so the year folds into two bands
+  const choose = (e: PointerEvent<HTMLDivElement>) => {
+    const i = pick(e, 'data-i');
+    if (i !== null) onSelect(i);
+  };
 
   return (
-    <div className="heatmap" aria-hidden="true">
+    <div
+      className="heatmap"
+      data-interactive
+      onPointerMove={choose}
+      onPointerDown={choose}
+      onPointerLeave={() => onSelect(null)}
+    >
       {data.calendar.map((v, i) => {
         const col = Math.floor((i + offset) / 7);
         const row = (i + offset) % 7;
@@ -64,7 +91,8 @@ function Heatmap({ data }: { data: Wrapped }) {
         return (
           <i
             key={i}
-            className={`heatmap__cell l${level(v)}${inStreak ? ' is-streak' : ''}`}
+            data-i={i}
+            className={`heatmap__cell l${level(v)}${inStreak ? ' is-streak' : ''}${i === sel ? ' is-sel' : ''}`}
             style={vars({
               gridColumn: col - band * HALF + 1,
               gridRow: row + 1 + band * 8,
@@ -80,6 +108,10 @@ function Heatmap({ data }: { data: Wrapped }) {
 export function Streak({ data }: { data: Wrapped }) {
   const s = data.streak;
   const long = s.length >= 2;
+  const [sel, setSel] = useState<number | null>(null);
+  const selDate =
+    sel === null ? null : new Date(Date.parse(`${data.calendarStart}T00:00:00Z`) + sel * 86400000).toISOString();
+
   return (
     <div className="slide__body">
       <p className="kicker rise" style={d(100)}>{long ? 'Longest streak' : 'Your best day'}</p>
@@ -92,47 +124,86 @@ export function Streak({ data }: { data: Wrapped }) {
           ? `${day(s.start!)} to ${day(s.end!)}. ${s.length >= 7 ? 'No days off.' : 'Locked in.'}`
           : `${day(data.bestDay.date!)} hit different.`}
       </p>
-      <Heatmap data={data} />
+      <Heatmap data={data} sel={sel} onSelect={setSel} />
       <p className="caption rise" style={d(1500)}>
-        Every square is a day of {data.year}{long ? '. The bright ones are your streak.' : '.'}
+        {selDate ? (
+          <strong>
+            {day(selDate)}: {plural(data.calendar[sel!], 'contribution')}
+          </strong>
+        ) : (
+          `Every square is a day of ${data.year}. Tap one to see it.`
+        )}
       </p>
     </div>
   );
 }
 
-function RadialClock({ hours, peak }: { hours: number[]; peak: number }) {
+function RadialClock({
+  hours,
+  peak,
+  sel,
+  onSelect,
+}: {
+  hours: number[];
+  peak: number;
+  sel: number | null;
+  onSelect: (h: number | null) => void;
+}) {
   const max = Math.max(...hours, 1);
   const r0 = 44;
+  const shown = sel ?? peak;
+  const choose = (e: PointerEvent<SVGSVGElement>) => {
+    const h = pick(e, 'data-h');
+    if (h !== null) onSelect(h);
+  };
+
   return (
-    <svg className="clock pop" style={d(500)} viewBox="0 0 200 200" aria-hidden="true">
+    <svg
+      className="clock pop"
+      style={d(500)}
+      viewBox="0 0 200 200"
+      data-interactive
+      onPointerMove={choose}
+      onPointerDown={choose}
+      onPointerLeave={() => onSelect(null)}
+    >
       <circle cx="100" cy="100" r={r0 - 6} className="clock__face" />
       {hours.map((v, h) => {
         const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
         const len = 6 + (v / max) * 46;
-        const x1 = 100 + Math.cos(a) * r0;
-        const y1 = 100 + Math.sin(a) * r0;
-        const x2 = 100 + Math.cos(a) * (r0 + len);
-        const y2 = 100 + Math.sin(a) * (r0 + len);
+        const at = (r: number) => [100 + Math.cos(a) * r, 100 + Math.sin(a) * r];
+        const [x1, y1] = at(r0);
+        const [x2, y2] = at(r0 + len);
+        const [hx, hy] = at(r0 + 54);
         return (
-          <line
-            key={h}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            className={`clock__bar${h === peak ? ' is-peak' : ''}`}
-            style={d(600 + h * 40)}
-          />
+          <g key={h} data-h={h}>
+            {/* a wide invisible wedge so each hour is easy to hit */}
+            <line x1={x1} y1={y1} x2={hx} y2={hy} className="clock__hit" />
+            <line
+              x1={x1}
+              y1={y1}
+              x2={x2}
+              y2={y2}
+              className={`clock__bar${h === peak ? ' is-peak' : ''}${h === sel ? ' is-sel' : ''}`}
+              style={d(600 + h * 40)}
+            />
+          </g>
         );
       })}
       {[0, 6, 12, 18].map((h) => {
         const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
         return (
-          <text key={h} x={100 + Math.cos(a) * 30} y={100 + Math.sin(a) * 30 + 3} className="clock__tick">
+          <text key={h} x={100 + Math.cos(a) * 31} y={100 + Math.sin(a) * 31 + 2.5} className="clock__tick">
             {h === 0 ? '12a' : h === 6 ? '6a' : h === 12 ? '12p' : '6p'}
           </text>
         );
       })}
+      <text x="100" y="99" className="clock__center">
+        {hour(shown)}
+      </text>
+      <text x="100" y="111" className="clock__count">
+        {plural(hours[shown], 'commit')}
+      </text>
     </svg>
   );
 }
@@ -140,6 +211,7 @@ function RadialClock({ hours, peak }: { hours: number[]; peak: number }) {
 export function Clock({ data }: { data: Wrapped }) {
   const wd = data.topWeekday;
   const peak = data.peakHour;
+  const [sel, setSel] = useState<number | null>(null);
   const vibe =
     peak === null
       ? ''
@@ -177,9 +249,12 @@ export function Clock({ data }: { data: Wrapped }) {
       <h2 className="headline rise" style={d(250)}>
         You shipped the most at <span className="hl">{hour(peak)}</span>.
       </h2>
-      <RadialClock hours={data.hours} peak={peak} />
+      <RadialClock hours={data.hours} peak={peak} sel={sel} onSelect={setSel} />
       <p className="sub rise" style={d(1600)}>
         {vibe} {wd !== null && `${WEEKDAYS[wd]}s were your busiest day.`}
+      </p>
+      <p className="caption rise" style={d(1800)}>
+        Tap the clock to check any hour. Based on your latest {num(data.hourSample)} public commits.
       </p>
       <Sparkle className="deco deco--spin" style={{ top: '30%', left: '6%', width: '7cqw', color: 'var(--accent)' }} />
     </div>

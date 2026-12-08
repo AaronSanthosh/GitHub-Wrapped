@@ -23,7 +23,7 @@ export function buildSlides(data: Wrapped): SlideDef[] {
   if (active) add('streak', 'Streak', 'forest', 9000, () => <Streak data={data} />);
   if (active && (data.peakHour !== null || data.topWeekday !== null)) add('clock', 'Prime time', 'blue', 8000, () => <Clock data={data} />);
   if (data.languages.length) add('languages', 'Top languages', 'night', 8500, () => <Languages data={data} />);
-  if (data.repos.length) add('repos', 'Top repos', 'pink', 11000, () => <Repos data={data} />);
+  if (data.repos.length) add('repos', 'Top repos', 'pink', 11000, (ctx) => <Repos data={data} onDone={ctx.next} />);
   if (data.words.length >= 2) add('words', 'Commit words', 'cream', 7500, () => <Words data={data} />);
   if (data.repos.length) add('status', 'Code status', 'lime', 7500, () => <Status data={data} />);
   add('receipt', 'Receipt', 'violet', 10000, () => <Receipt data={data} />);
