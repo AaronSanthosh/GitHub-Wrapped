@@ -19,21 +19,23 @@ export function Intro({ data }: { data: Wrapped }) {
         </svg>
         <img className="intro__avatar" src={data.user.avatarUrl} alt="" crossOrigin="anonymous" />
       </div>
-      <p className="kicker rise" style={d(350)}>
-        Hey {firstName(data.user.name, data.user.login)}
-      </p>
-      <h1 className="intro__year" aria-label={String(data.year)}>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={`intro__echo intro__echo--${i}`} style={d(450 + i * 120)} aria-hidden="true">
-            {data.year}
-          </span>
-        ))}
-      </h1>
-      <p className="headline rise" style={d(900)}>
-        Your year on GitHub, wrapped.
-      </p>
-      <Sparkle className="deco deco--spin" style={{ top: '18%', right: '9%', width: '9cqw', color: 'var(--accent)' }} />
-      <Sparkle className="deco deco--spin-rev" style={{ bottom: '16%', left: '8%', width: '6cqw', color: 'var(--a2)' }} />
+      <div className="slide__text">
+        <p className="kicker rise" style={d(350)}>
+          Hey {firstName(data.user.name, data.user.login)}
+        </p>
+        <h1 className="intro__year" aria-label={String(data.year)}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`intro__echo intro__echo--${i}`} style={d(450 + i * 120)} aria-hidden="true">
+              {data.year}
+            </span>
+          ))}
+        </h1>
+        <p className="headline rise" style={d(900)}>
+          Your year on GitHub, wrapped.
+        </p>
+      </div>
+      <Sparkle className="deco deco--spin" style={{ top: '18%', right: '9%', width: 'calc(9 * var(--u))', color: 'var(--accent)' }} />
+      <Sparkle className="deco deco--spin-rev" style={{ bottom: '16%', left: '8%', width: 'calc(6 * var(--u))', color: 'var(--a2)' }} />
     </div>
   );
 }
@@ -43,10 +45,15 @@ export function FirstCommit({ data }: { data: Wrapped }) {
   const repo = fc.repo?.split('/')[1] ?? 'repo';
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>Your opening track</p>
-      <h2 className="headline rise" style={d(250)}>
-        It all started on <span className="hl">{day(fc.date)}</span>.
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Your opening track</p>
+        <h2 className="headline rise" style={d(250)}>
+          It all started on <span className="hl">{day(fc.date)}</span>.
+        </h2>
+        <p className="sub rise after" style={d(900)}>
+          Your first commit of {data.year}, in {fc.repo}.
+        </p>
+      </div>
       <div className="terminal rise" style={d(550)}>
         <div className="terminal__bar">
           <i />
@@ -60,10 +67,7 @@ export function FirstCommit({ data }: { data: Wrapped }) {
           <span className="caret" />
         </pre>
       </div>
-      <p className="sub rise" style={d(900)}>
-        Your first commit of {data.year}, in {fc.repo}.
-      </p>
-      <Rings className="deco deco--spin" style={{ bottom: '-14%', right: '-22%', width: '78cqw', color: 'var(--accent)' }} />
+      <Rings className="deco deco--spin" style={{ bottom: '-14%', right: '-22%', width: 'calc(78 * var(--u))', color: 'var(--accent)' }} />
     </div>
   );
 }
@@ -72,25 +76,27 @@ export function Total({ data }: { data: Wrapped }) {
   const t = data.totals.contributions;
   return (
     <div className="slide__body slide__body--center">
-      <p className="kicker rise" style={d(100)}>This year you made</p>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>This year you made</p>
+        <p className="headline headline--xl rise after" style={d(600)}>
+          {t === 1 ? 'contribution' : 'contributions'}
+        </p>
+        <p className="sub rise after" style={d(1100)}>
+          You showed up on {plural(data.activeDays, 'day')}.
+          {data.bestDay.date && data.bestDay.count > 1 && (
+            <>
+              {' '}
+              Your biggest day was {day(data.bestDay.date)} with {num(data.bestDay.count)}.
+            </>
+          )}
+        </p>
+      </div>
       <div className="mega-wrap" style={vars({ '--len': num(t).length })}>
         <Starburst className="mega-wrap__burst" color="var(--accent)" points={16} />
         <div className={`mega pop${num(t).length > 5 ? ' mega--long' : ''}`} style={d(250)}>
           <CountUp to={t} delay={300} />
         </div>
       </div>
-      <p className="headline headline--xl rise" style={d(600)}>
-        {t === 1 ? 'contribution' : 'contributions'}
-      </p>
-      <p className="sub rise" style={d(1100)}>
-        You showed up on {plural(data.activeDays, 'day')}.
-        {data.bestDay.date && data.bestDay.count > 1 && (
-          <>
-            {' '}
-            Your biggest day was {day(data.bestDay.date)} with {num(data.bestDay.count)}.
-          </>
-        )}
-      </p>
     </div>
   );
 }
@@ -107,9 +113,16 @@ export function Breakdown({ data }: { data: Wrapped }) {
 
   return (
     <div className="slide__body">
-      <h2 className="headline rise" style={d(100)}>
-        Here's how it broke down.
-      </h2>
+      <div className="slide__text">
+        <h2 className="headline rise" style={d(100)}>
+          Here's how it broke down.
+        </h2>
+        {t.reposContributed > 0 && (
+          <p className="sub rise after" style={d(350 + rows.length * 200)}>
+            Spread across {plural(t.reposContributed, 'repo')}.
+          </p>
+        )}
+      </div>
       <ul className="stack">
         {rows.map((r, i) => (
           <li key={r.label} className="stack__row rise" style={d(350 + i * 200)}>
@@ -121,12 +134,7 @@ export function Breakdown({ data }: { data: Wrapped }) {
           </li>
         ))}
       </ul>
-      {t.reposContributed > 0 && (
-        <p className="sub rise" style={d(350 + rows.length * 200)}>
-          Spread across {plural(t.reposContributed, 'repo')}.
-        </p>
-      )}
-      <Squiggle className="deco" style={{ bottom: '9%', right: '-6%', width: '60cqw', color: 'var(--accent)' }} />
+      <Squiggle className="deco" style={{ bottom: '9%', right: '-6%', width: 'calc(60 * var(--u))', color: 'var(--accent)' }} />
     </div>
   );
 }
@@ -150,10 +158,15 @@ export function TimeMachine({ data }: { data: Wrapped }) {
 
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>Time machine</p>
-      <h2 className="headline rise" style={d(250)}>
-        {headline}
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Time machine</p>
+        <h2 className="headline rise" style={d(250)}>
+          {headline}
+        </h2>
+        <p className="sub rise after" style={d(1400)}>
+          {sub}
+        </p>
+      </div>
       <div className="versus">
         {[
           { label: String(p.year), value: p.total, past: true },
@@ -171,9 +184,6 @@ export function TimeMachine({ data }: { data: Wrapped }) {
           </div>
         ))}
       </div>
-      <p className="sub rise" style={d(1400)}>
-        {sub}
-      </p>
     </div>
   );
 }

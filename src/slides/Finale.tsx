@@ -22,7 +22,7 @@ function Barcode({ seed }: { seed: string }) {
   return (
     <div className="barcode" aria-hidden="true">
       {bars.map((w, i) => (
-        <i key={i} style={{ width: `${w * 0.55}cqw`, opacity: i % 2 ? 0 : 1 }} />
+        <i key={i} style={{ width: `calc(${w * 0.55} * var(--u))`, opacity: i % 2 ? 0 : 1 }} />
       ))}
     </div>
   );
@@ -159,7 +159,25 @@ export function Personality({ data }: { data: Wrapped }) {
   const [taps, setTaps] = useState(0);
   return (
     <div className="slide__body slide__body--center">
-      <p className="kicker rise" style={d(100)}>Your coding personality</p>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Your coding personality</p>
+        <h2 className="persona__title rise after" style={d(800)}>
+          {hasLead && <small>The</small>}
+          {hasLead ? rest.join(' ') : p.title}
+        </h2>
+        <p className="sub rise after" style={d(1100)}>
+          {p.line}
+        </p>
+        {p.traits.length > 0 && (
+          <ul className="chips after">
+            {p.traits.map((t, i) => (
+              <li key={t} className="chip pop" style={d(1400 + i * 150)}>
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <button
         className="persona__badge pop"
         style={d(350)}
@@ -172,23 +190,7 @@ export function Personality({ data }: { data: Wrapped }) {
           <PersonaGlyph kind={p.key} />
         </span>
       </button>
-      <h2 className="persona__title rise" style={d(800)}>
-        {hasLead && <small>The</small>}
-        {hasLead ? rest.join(' ') : p.title}
-      </h2>
-      <p className="sub rise" style={d(1100)}>
-        {p.line}
-      </p>
-      {p.traits.length > 0 && (
-        <ul className="chips">
-          {p.traits.map((t, i) => (
-            <li key={t} className="chip pop" style={d(1400 + i * 150)}>
-              {t}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Sparkle className="deco deco--spin" style={{ top: '4%', right: '6%', width: '9cqw', color: 'var(--accent)' }} />
+      <Sparkle className="deco deco--spin" style={{ top: '4%', right: '6%', width: 'calc(9 * var(--u))', color: 'var(--accent)' }} />
     </div>
   );
 }
@@ -290,6 +292,10 @@ export function Summary({ data, ctx }: { data: Wrapped; ctx: SlideContext }) {
         </div>
       </div>
 
+      <div className="summary__side">
+      <p className="headline summary__title rise" style={d(300)}>
+        That's a wrap on <span className="hl">{data.year}</span>.
+      </p>
       <div className="swatches rise" style={d(500)} role="radiogroup" aria-label="Card color">
         {SWATCHES.map((s) => (
           <button
@@ -324,6 +330,7 @@ export function Summary({ data, ctx }: { data: Wrapped; ctx: SlideContext }) {
         <button className="link-btn" onClick={ctx.exit}>
           Wrap someone else
         </button>
+      </div>
       </div>
 
       {toast && <div className="toast" role="status">{toast}</div>}

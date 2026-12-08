@@ -22,10 +22,19 @@ export function Months({ data }: { data: Wrapped }) {
 
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>Peak season</p>
-      <h2 className="headline rise" style={d(250)}>
-        <span className="hl">{MONTHS[top]}</span> was your month.
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Peak season</p>
+        <h2 className="headline rise" style={d(250)}>
+          <span className="hl">{MONTHS[top]}</span> was your month.
+        </h2>
+        <p className="sub rise after" style={d(1400)}>
+          {plural(data.months[sel], 'contribution')} in {MONTHS[sel]}
+          {sel === top ? ' alone.' : '.'}
+        </p>
+        <p className="caption rise after" style={d(1700)}>
+          Tap a month to see it.
+        </p>
+      </div>
       <div className="months" data-interactive onPointerMove={choose} onPointerDown={choose}>
         {data.months.map((v, i) => (
           <div key={i} data-m={i} className={`months__col${i === top ? ' is-top' : ''}${i === sel ? ' is-sel' : ''}`}>
@@ -42,14 +51,7 @@ export function Months({ data }: { data: Wrapped }) {
           </div>
         ))}
       </div>
-      <p className="sub rise" style={d(1400)}>
-        {plural(data.months[sel], 'contribution')} in {MONTHS[sel]}
-        {sel === top ? ' alone.' : '.'}
-      </p>
-      <p className="caption rise" style={d(1700)}>
-        Tap a month to see it.
-      </p>
-      <Arch className="deco" style={{ top: '-12%', right: '-18%', width: '58cqw', color: 'var(--accent)', opacity: 0.9 }} />
+      <Arch className="deco" style={{ top: '-12%', right: '-18%', width: 'calc(58 * var(--u))', color: 'var(--accent)', opacity: 0.9 }} />
     </div>
   );
 }
@@ -114,26 +116,28 @@ export function Streak({ data }: { data: Wrapped }) {
 
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>{long ? 'Longest streak' : 'Your best day'}</p>
-      <div className="mega mega--md pop" style={d(250)}>
-        {long ? <CountUp to={s.length} delay={300} /> : <CountUp to={data.bestDay.count} delay={300} />}
-        <span className="mega__unit">{long ? 'days' : 'in a day'}</span>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>{long ? 'Longest streak' : 'Your best day'}</p>
+        <div className="mega mega--md pop" style={d(250)}>
+          {long ? <CountUp to={s.length} delay={300} /> : <CountUp to={data.bestDay.count} delay={300} />}
+          <span className="mega__unit">{long ? 'days' : 'in a day'}</span>
+        </div>
+        <p className="sub rise" style={d(500)}>
+          {long
+            ? `${day(s.start!)} to ${day(s.end!)}. ${s.length >= 7 ? 'No days off.' : 'Locked in.'}`
+            : `${day(data.bestDay.date!)} hit different.`}
+        </p>
+        <p className="caption rise after" style={d(1500)}>
+          {selDate ? (
+            <strong>
+              {day(selDate)}: {plural(data.calendar[sel!], 'contribution')}
+            </strong>
+          ) : (
+            `Every square is a day of ${data.year}. Tap one to see it.`
+          )}
+        </p>
       </div>
-      <p className="sub rise" style={d(500)}>
-        {long
-          ? `${day(s.start!)} to ${day(s.end!)}. ${s.length >= 7 ? 'No days off.' : 'Locked in.'}`
-          : `${day(data.bestDay.date!)} hit different.`}
-      </p>
       <Heatmap data={data} sel={sel} onSelect={setSel} />
-      <p className="caption rise" style={d(1500)}>
-        {selDate ? (
-          <strong>
-            {day(selDate)}: {plural(data.calendar[sel!], 'contribution')}
-          </strong>
-        ) : (
-          `Every square is a day of ${data.year}. Tap one to see it.`
-        )}
-      </p>
     </div>
   );
 }
@@ -227,10 +231,12 @@ export function Clock({ data }: { data: Wrapped }) {
     const max = Math.max(...data.weekdays, 1);
     return (
       <div className="slide__body">
-        <p className="kicker rise" style={d(100)}>Your rhythm</p>
-        <h2 className="headline rise" style={d(250)}>
-          <span className="hl">{WEEKDAYS[wd!]}s</span> were your thing.
-        </h2>
+        <div className="slide__text">
+          <p className="kicker rise" style={d(100)}>Your rhythm</p>
+          <h2 className="headline rise" style={d(250)}>
+            <span className="hl">{WEEKDAYS[wd!]}s</span> were your thing.
+          </h2>
+        </div>
         <div className="weekdays">
           {data.weekdays.map((v, i) => (
             <div key={i} className={`weekdays__row${i === wd ? ' is-top' : ''}`}>
@@ -245,18 +251,20 @@ export function Clock({ data }: { data: Wrapped }) {
 
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>Prime time</p>
-      <h2 className="headline rise" style={d(250)}>
-        You shipped the most at <span className="hl">{hour(peak)}</span>.
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Prime time</p>
+        <h2 className="headline rise" style={d(250)}>
+          You shipped the most at <span className="hl">{hour(peak)}</span>.
+        </h2>
+        <p className="sub rise after" style={d(1600)}>
+          {vibe} {wd !== null && `${WEEKDAYS[wd]}s were your busiest day.`}
+        </p>
+        <p className="caption rise after" style={d(1800)}>
+          Tap the clock to check any hour. Based on your latest {num(data.hourSample)} public commits.
+        </p>
+      </div>
       <RadialClock hours={data.hours} peak={peak} sel={sel} onSelect={setSel} />
-      <p className="sub rise" style={d(1600)}>
-        {vibe} {wd !== null && `${WEEKDAYS[wd]}s were your busiest day.`}
-      </p>
-      <p className="caption rise" style={d(1800)}>
-        Tap the clock to check any hour. Based on your latest {num(data.hourSample)} public commits.
-      </p>
-      <Sparkle className="deco deco--spin" style={{ top: '30%', left: '6%', width: '7cqw', color: 'var(--accent)' }} />
+      <Sparkle className="deco deco--spin clock__spark" style={{ width: 'calc(7 * var(--u))', color: 'var(--accent)' }} />
     </div>
   );
 }

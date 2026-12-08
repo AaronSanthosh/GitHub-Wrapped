@@ -9,10 +9,12 @@ export function Languages({ data }: { data: Wrapped }) {
   const max = Math.max(...langs.map((l) => l.percent), 1);
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>Top languages</p>
-      <h2 className="headline rise" style={d(250)}>
-        <span className="hl">{langs[0].name}</span> ran the show.
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Top languages</p>
+        <h2 className="headline rise" style={d(250)}>
+          <span className="hl">{langs[0].name}</span> ran the show.
+        </h2>
+      </div>
       <ol className="ranks">
         {langs.map((l, i) => (
           <li key={l.name} className="ranks__row rise" style={d(500 + i * 170)}>
@@ -30,7 +32,7 @@ export function Languages({ data }: { data: Wrapped }) {
           </li>
         ))}
       </ol>
-      <Stripes className="deco" style={{ bottom: '-4%', left: '-10%', width: '42cqw', height: '24cqw', color: 'var(--accent)', opacity: 0.85 }} />
+      <Stripes className="deco" style={{ bottom: '-4%', left: '-10%', width: 'calc(42 * var(--u))', height: 'calc(24 * var(--u))', color: 'var(--accent)', opacity: 0.85 }} />
     </div>
   );
 }
@@ -71,10 +73,17 @@ export function Repos({ data, onDone }: { data: Wrapped; onDone: () => void }) {
 
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>Your top repos</p>
-      <h2 className="headline rise" style={d(250)}>
-        Your starting lineup.
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Your top repos</p>
+        <h2 className="headline rise" style={d(250)}>
+          Your starting lineup.
+        </h2>
+        {repos.length > 1 && (
+          <p className="caption rise after" style={d(900)}>
+            Tap the cards to flip through them.
+          </p>
+        )}
+      </div>
       <div
         className="deck rise"
         style={d(500)}
@@ -127,11 +136,6 @@ export function Repos({ data, onDone }: { data: Wrapped; onDone: () => void }) {
           );
         })}
       </div>
-      {repos.length > 1 && (
-        <p className="caption rise" style={d(900)}>
-          Tap the cards to flip through them.
-        </p>
-      )}
     </div>
   );
 }
@@ -140,10 +144,15 @@ export function Words({ data }: { data: Wrapped }) {
   const words = data.words.slice(0, 4);
   return (
     <div className="slide__body">
-      <p className="kicker rise" style={d(100)}>In your own words</p>
-      <h2 className="headline rise" style={d(250)}>
-        Your commit messages had a favorite.
-      </h2>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>In your own words</p>
+        <h2 className="headline rise" style={d(250)}>
+          Your commit messages had a favorite.
+        </h2>
+        <p className="caption rise after" style={d(1800)}>
+          From your latest public commits.
+        </p>
+      </div>
       <ul className="words">
         {words.map((w, i) => (
           <li
@@ -156,9 +165,6 @@ export function Words({ data }: { data: Wrapped }) {
           </li>
         ))}
       </ul>
-      <p className="caption rise" style={d(1800)}>
-        From your latest public commits.
-      </p>
     </div>
   );
 }
@@ -168,7 +174,15 @@ export function Status({ data }: { data: Wrapped }) {
   const total = repos.reduce((a, r) => a + r.commits, 0) || 1;
   return (
     <div className="slide__body slide__body--center">
-      <p className="kicker rise" style={d(100)}>Your code status</p>
+      <div className="slide__text">
+        <p className="kicker rise" style={d(100)}>Your code status</p>
+        <h2 className="status__title rise after" style={d(800)}>
+          {data.status.title}
+        </h2>
+        <p className="sub rise after" style={d(1100)}>
+          {data.status.line}
+        </p>
+      </div>
       <div className="venn pop" style={d(300)} aria-hidden="true">
         {repos.length === 0 ? (
           <span className="venn__dot" style={vars({ '--s': 1, '--i': 0 })} />
@@ -184,13 +198,7 @@ export function Status({ data }: { data: Wrapped }) {
           ))
         )}
       </div>
-      <h2 className="status__title rise" style={d(800)}>
-        {data.status.title}
-      </h2>
-      <p className="sub rise" style={d(1100)}>
-        {data.status.line}
-      </p>
-      <Starburst className="deco deco--spin" style={{ bottom: '-6%', right: '-12%', width: '34cqw', color: 'var(--accent)' }} />
+      <Starburst className="deco deco--spin" style={{ bottom: '-6%', right: '-12%', width: 'calc(34 * var(--u))', color: 'var(--accent)' }} />
     </div>
   );
 }
