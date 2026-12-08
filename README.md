@@ -6,24 +6,11 @@
 
 Type a username and get a story of your year in code. Big numbers, bold colors, and a card you can share.
 
-<img src="docs/landing.jpg" alt="Landing page" width="760" />
+<img src="docs/wrapped.gif" alt="GitHub Wrapped demo" width="800" />
 
 </div>
 
 ## The story
-
-<table>
-  <tr>
-    <td><img src="docs/intro.png" alt="Intro" width="200" /></td>
-    <td><img src="docs/contributions.png" alt="Contributions" width="200" /></td>
-    <td><img src="docs/top-repos.png" alt="Top repos as trading cards" width="200" /></td>
-  </tr>
-  <tr>
-    <td><img src="docs/receipt.png" alt="Receipt" width="200" /></td>
-    <td><img src="docs/personality.png" alt="Coding personality" width="200" /></td>
-    <td><img src="docs/share-card.png" alt="Share card" width="200" /></td>
-  </tr>
-</table>
 
 Each slide plays like a story. Tap the right side to go forward, the left side to go back, hold to pause, or swipe. The charts and cards respond too: tap a month, a day or an hour to see its numbers, and tap the repo cards to flip through them.
 
@@ -60,20 +47,11 @@ Open http://localhost:5173. To look around without a token, use the username `de
 
 ## How it works
 
-```
-browser  ->  /api/wrapped?user=name  ->  GitHub GraphQL + commit search  ->  stats JSON
-```
-
-- One GraphQL query pulls the contribution calendar, per repo commit counts, languages and last year's total.
-- The commit search API adds timestamps and messages for the clock and word slides.
-- Everything is computed on the server in `server/compute.js` and cached for 30 minutes.
-- The token stays on the server and never reaches the browser.
-- Public data only. The server checks its own token and refuses to run if that token can see any private repo, so private activity can never end up in a Wrapped.
-- Private repos are never named. Only public repositories show up in the results.
+The server pulls a user's public activity from the GitHub API, turns it into stats, and the app plays them back as a story.
 
 ## Stack
 
-React, TypeScript and Vite. Plain CSS with container query units so every slide scales with the frame. `html-to-image` for the share card. No UI framework, no tracking.
+React, TypeScript and Vite. Plain CSS with container query units so every slide scales with the frame. `html-to-image` for the share card.
 
 ## Project layout
 
