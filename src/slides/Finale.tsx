@@ -201,7 +201,7 @@ export function Summary({ data, ctx }: { data: Wrapped; ctx: SlideContext }) {
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setScale(Math.min(width / 360, height / 640, 1.4));
+      setScale(Math.min(width / 360, height / 640, 2.5));
     });
     ro.observe(el);
     return () => ro.disconnect();

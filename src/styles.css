@@ -219,7 +219,7 @@ ul {
 }
 
 .story {
-  --h: min(calc(100dvh - 40px), 900px);
+  --h: min(calc(100dvh - 32px), calc((100vw - 32px) * 16 / 9));
   position: relative;
   height: var(--h);
   width: calc(var(--h) * 9 / 16);
@@ -1951,4 +1951,60 @@ ul {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- scale the frame chrome on big screens ---------- */
+
+.story__top {
+  padding: max(14px, 3cqw) max(14px, 3cqw) 0;
+}
+
+.progress__seg {
+  height: max(3px, 0.6cqw);
+}
+
+.story .wordmark {
+  font-size: max(15px, 3.3cqw);
+}
+
+.story .mark {
+  width: max(20px, 4.4cqw);
+  height: max(20px, 4.4cqw);
+}
+
+.icon-btn {
+  width: max(36px, 7.6cqw);
+  height: max(36px, 7.6cqw);
+}
+
+.icon-btn svg {
+  width: max(20px, 4.4cqw);
+  height: max(20px, 4.4cqw);
+}
+
+.slide {
+  padding-top: max(92px, 19cqw);
+}
+
+.story__hint {
+  font-size: max(13px, 2.8cqw);
+}
+
+.story .btn {
+  height: max(44px, 9.4cqw);
+  padding: 0 max(20px, 4.2cqw);
+  font-size: max(15px, 3.2cqw);
+}
+
+.story .link-btn {
+  font-size: max(14px, 3cqw);
+}
+
+.story .swatch {
+  width: max(28px, 6cqw);
+  height: max(28px, 6cqw);
+}
+
+.story .swatch::after {
+  inset: 32%;
 }
