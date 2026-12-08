@@ -73,6 +73,7 @@ browser  ->  /api/wrapped?user=name  ->  GitHub GraphQL + commit search  ->  sta
 - One GraphQL query pulls the contribution calendar, per repo commit counts, languages and last year's total.
 - The commit search API adds timestamps and messages for the clock and word slides.
 - Everything is computed on the server in `server/compute.js` and cached for 30 minutes.
+- Public data only. The server checks its own token on startup and refuses to run if that token can see any private repo, so private activity can never end up in a Wrapped.
 - Private repos are never named. Only public repositories show up in the results.
 
 ## Stack

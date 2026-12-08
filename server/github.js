@@ -106,7 +106,49 @@ async function searchCommits(token, login, year, order, perPage) {
   }
 }
 
+// Safety check: this app is public data only, so the server refuses any token that can see private repos.
+// A token with private access would let private activity show up for whoever owns or shares that token.
+const UNSAFE_TOKEN =
+  'The server token can read private repos. Use a token with no scopes so only public data is ever read.';
+let tokenCheck = null;
+
+async function checkToken(token) {
+  const res = await fetch(`${API}/graphql`, {
+    method: 'POST',
+    headers: { ...headers(token), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: `{ viewer { repositories(privacy: PRIVATE, first: 1, ownerAffiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER]) { totalCount } } }`,
+    }),
+  });
+  if (res.status === 401) throw new WrappedError(500, 'bad_token', 'The server token was rejected by GitHub.');
+  if (!res.ok) throw new Error(`token check failed with ${res.status}`);
+
+  // Classic tokens list their scopes. Anything repo-wide except public_repo can read private code.
+  const scopes = (res.headers.get('x-oauth-scopes') || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (scopes.some((s) => s.startsWith('repo'))) return false;
+
+  // Fine-grained tokens have no scope list, so ask GitHub directly whether any private repo is visible.
+  const body = await res.json();
+  const count = body?.data?.viewer?.repositories?.totalCount;
+  if (typeof count !== 'number') throw new Error('token check returned no data');
+  return count === 0;
+}
+
+export async function assertPublicOnlyToken(token) {
+  if (tokenCheck?.token !== token) tokenCheck = { token, result: checkToken(token) };
+  let safe;
+  try {
+    safe = await tokenCheck.result;
+  } catch (err) {
+    tokenCheck = null; // do not remember network hiccups
+    throw err;
+  }
+  if (!safe) throw new WrappedError(500, 'unsafe_token', UNSAFE_TOKEN);
+}
+
 export async function getWrapped(login, year, token) {
+  await assertPublicOnlyToken(token);
+
   const now = new Date();
   const from = new Date(Date.UTC(year, 0, 1));
   const endOfYear = new Date(Date.UTC(year, 11, 31, 23, 59, 59));
