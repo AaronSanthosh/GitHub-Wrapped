@@ -24,7 +24,6 @@ const QUERY = /* GraphQL */ `
         totalIssueContributions
         totalPullRequestReviewContributions
         totalRepositoriesWithContributedCommits
-        restrictedContributionsCount
         contributionCalendar {
           totalContributions
           weeks { contributionDays { date contributionCount weekday } }

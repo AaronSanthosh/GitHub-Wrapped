@@ -179,7 +179,6 @@ export function computeWrapped({ user, recent, first, year, from, to }) {
     prs: cc.totalPullRequestContributions,
     issues: cc.totalIssueContributions,
     reviews: cc.totalPullRequestReviewContributions,
-    privateContributions: cc.restrictedContributionsCount,
     reposContributed: cc.totalRepositoriesWithContributedCommits,
     reposCreated,
     stars,

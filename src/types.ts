@@ -38,7 +38,6 @@ export interface Wrapped {
     prs: number;
     issues: number;
     reviews: number;
-    privateContributions: number;
     reposContributed: number;
     reposCreated: number;
     stars: number;

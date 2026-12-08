@@ -74,7 +74,6 @@ export function demoWrapped(year: number): Wrapped {
       prs: Math.round(total * 0.12),
       issues: Math.round(total * 0.05),
       reviews: Math.round(total * 0.09),
-      privateContributions: 0,
       reposContributed: 14,
       reposCreated: 6,
       stars: 1284,
